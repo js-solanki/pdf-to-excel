@@ -1,1 +1,23 @@
-/* You can add global styles to this file, and also import other style files */
+/* ═══════════════════════════════════════════════════════════════════════════
+   GLOBAL STYLES
+   These rules apply to every element on every page of the app.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Make all elements include padding and border in their width/height calculation.
+   This prevents surprising layout jumps when adding padding to an element. */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+/* Remove default browser margin and padding from every element */
+* {
+  margin: 0;
+  padding: 0;
+}
+
+/* Light warm-grey page background — slightly off-white is easier on the eyes
+   than pure white for extended reading sessions */
+body {
+  background-color: #f3f4f6;
+  min-height: 100vh;
+}
