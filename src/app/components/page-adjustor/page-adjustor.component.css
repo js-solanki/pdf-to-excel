@@ -1,0 +1,184 @@
+/* ═══════════════════════════════════════════════════════════════
+   PAGE ADJUSTOR — Canvas stage with divider lines and margin edges
+   ═══════════════════════════════════════════════════════════════ */
+
+/* Stage: positions child dividers/margin lines absolutely over the canvas */
+.adj-stage {
+  position: relative;
+  display: inline-block;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  overflow: hidden;
+  user-select: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+  cursor: default;
+  max-width: 100%;
+}
+
+/* Change cursor when Add Divider mode is active */
+.adj-stage.adding-cursor {
+  cursor: cell;
+}
+
+/* The PDF rendered canvas */
+.adj-stage canvas {
+  display: block;
+  max-width: 100%;
+}
+
+/* ── Column divider lines ─────────────────────────────────────── */
+
+/* Each divider: 24px wide transparent hit area, 2px red line via ::before */
+.div-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 24px;
+  transform: translateX(-12px); /* Centre the 24px strip on the divider position */
+  cursor: ew-resize;
+  z-index: 10;
+}
+
+/* The visible 2px red line, centered within the 24px hit area */
+.div-line::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  transform: translateX(-50%);
+  background: #ef4444;
+  transition: width 0.1s, background 0.1s;
+}
+
+.div-line:hover::before {
+  width: 3px;
+  background: #b91c1c;
+}
+
+/* Drag handle badge at the top of the line */
+.drag-handle {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(239, 68, 68, 0.9);
+  color: #fff;
+  font-size: 0.7rem;
+  padding: 2px 5px;
+  border-radius: 4px;
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 11;
+}
+
+/* Delete button — hidden by default, shown on line hover */
+.delete-btn {
+  position: absolute;
+  top: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fff;
+  border: 1.5px solid #ef4444;
+  border-radius: 5px;
+  font-size: 0.8rem;
+  line-height: 1;
+  padding: 3px 5px;
+  cursor: pointer;
+  color: #ef4444;
+  opacity: 0;
+  transition: opacity 0.15s;
+  pointer-events: auto;
+  white-space: nowrap;
+  z-index: 11;
+}
+
+.div-line:hover .delete-btn {
+  opacity: 1;
+}
+
+/* ── Margin boundary lines ────────────────────────────────────── */
+
+.margin-edge {
+  position: absolute;
+  z-index: 8;
+}
+
+/* Horizontal margin lines (top and bottom) */
+.margin-edge-top,
+.margin-edge-bottom {
+  left: 0;
+  right: 0;
+  height: 12px;
+  cursor: ns-resize;
+  transform: translateY(-6px);
+}
+
+.margin-edge-top::before,
+.margin-edge-bottom::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  background: repeating-linear-gradient(
+    90deg,
+    #2563eb 0,
+    #2563eb 6px,
+    transparent 6px,
+    transparent 12px
+  );
+}
+
+/* Vertical margin lines (left and right) */
+.margin-edge-left,
+.margin-edge-right {
+  top: 0;
+  bottom: 0;
+  width: 12px;
+  cursor: ew-resize;
+  transform: translateX(-6px);
+}
+
+.margin-edge-left::before,
+.margin-edge-right::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  background: repeating-linear-gradient(
+    180deg,
+    #2563eb 0,
+    #2563eb 6px,
+    transparent 6px,
+    transparent 12px
+  );
+}
+
+/* Drag handles: 16px squares on each margin edge */
+.margin-handle {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  background: #2563eb;
+  border-radius: 3px;
+  box-shadow: 0 1px 4px rgba(37, 99, 235, 0.4);
+}
+
+.margin-handle-top,
+.margin-handle-bottom {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.margin-handle-left,
+.margin-handle-right {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}

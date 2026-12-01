@@ -1,0 +1,211 @@
+/* ── Page selector modal ─────────────────────────────────────── */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 1rem;
+}
+
+.card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 1.5rem;
+  max-width: 580px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 24px 72px rgba(0, 0, 0, 0.28);
+}
+
+/* ── Header ─────────────────────────────────────────────────── */
+
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.header-left { display: flex; flex-direction: column; gap: 0.4rem; }
+
+.card-title { font-size: 1.15rem; font-weight: 700; color: #111827; margin: 0; }
+
+.file-chip {
+  display: inline-block;
+  background: #f3f4f6;
+  border-radius: 999px;
+  padding: 0.2rem 0.75rem;
+  font-size: 0.78rem;
+  color: #374151;
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1.1rem;
+  color: #9ca3af;
+  padding: 0.2rem 0.4rem;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+.close-btn:hover { color: #374151; background: #f3f4f6; }
+
+/* ── Range input ─────────────────────────────────────────────── */
+
+.range-row { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; }
+
+.range-input {
+  flex: 1;
+  border: 1.5px solid #d1d5db;
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9rem;
+  color: #111827;
+  outline: none;
+}
+.range-input:focus { border-color: #2563eb; }
+
+.range-apply-btn {
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.range-apply-btn:hover { background: #1d4ed8; }
+
+/* ── Quick buttons ───────────────────────────────────────────── */
+
+.quick-row { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }
+
+.quick-btn {
+  background: #fff;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.82rem;
+  color: #374151;
+  cursor: pointer;
+}
+.quick-btn:hover { border-color: #9ca3af; background: #f9fafb; }
+
+.total-pages-hint { margin-left: auto; font-size: 0.8rem; color: #9ca3af; }
+
+/* ── Page chip grid ──────────────────────────────────────────── */
+
+.page-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+  gap: 0.4rem;
+  margin-bottom: 0.75rem;
+}
+
+.page-chip {
+  position: relative;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+  color: #374151;
+  font-size: 0.88rem;
+  font-weight: 500;
+  padding: 0.5rem 0.3rem;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.1s, background 0.1s, color 0.1s;
+}
+.page-chip:hover { border-color: #93c5fd; background: #eff6ff; }
+.page-chip.selected { border-color: #2563eb; background: #2563eb; color: #fff; font-weight: 700; }
+
+.chip-check { position: absolute; top: 2px; right: 4px; font-size: 0.65rem; font-weight: 900; }
+
+/* ── Selected summary ────────────────────────────────────────── */
+
+.selected-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid #f3f4f6;
+  margin-bottom: 0.5rem;
+}
+
+.summary-label { font-size: 0.8rem; color: #6b7280; font-weight: 600; margin-right: 0.1rem; }
+
+.selected-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  padding: 0.15rem 0.5rem;
+  font-size: 0.8rem;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.chip-remove {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #93c5fd;
+  font-size: 0.85rem;
+  line-height: 1;
+  padding: 0;
+  margin-left: 0.1rem;
+}
+.chip-remove:hover { color: #1d4ed8; }
+
+/* ── Footer ──────────────────────────────────────────────────── */
+
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #e5e7eb;
+}
+
+.selection-count { font-size: 0.85rem; color: #6b7280; font-weight: 500; }
+.footer-actions { display: flex; gap: 0.5rem; }
+
+.cancel-btn {
+  background: #fff;
+  border: 1.5px solid #d1d5db;
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  font-size: 0.88rem;
+  color: #374151;
+  cursor: pointer;
+}
+.cancel-btn:hover { background: #f9fafb; }
+
+.confirm-btn {
+  background: #16a34a;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 0.5rem 1.25rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.confirm-btn:hover:not(:disabled) { background: #15803d; }
+.confirm-btn:disabled { background: #d1d5db; color: #9ca3af; cursor: not-allowed; }

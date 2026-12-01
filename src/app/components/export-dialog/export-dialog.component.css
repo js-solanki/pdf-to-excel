@@ -1,0 +1,205 @@
+/* ═══════════════════════════════════════════════════════════════
+   EXPORT DIALOG — Modal styles
+   ═══════════════════════════════════════════════════════════════ */
+
+/* Full-screen backdrop */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 1rem;
+}
+
+/* Dialog card */
+.card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 1.5rem;
+  max-width: 540px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 24px 72px rgba(0, 0, 0, 0.28);
+}
+
+/* ── Header ───────────────────────────────────────────────────── */
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+
+.card-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #111827;
+  margin: 0;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1.1rem;
+  color: #9ca3af;
+  padding: 0.2rem 0.4rem;
+  border-radius: 4px;
+}
+.close-btn:hover { color: #374151; background: #f3f4f6; }
+
+/* ── Mode selection ───────────────────────────────────────────── */
+.mode-section {
+  margin-bottom: 1.25rem;
+}
+
+.mode-label,
+.preview-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 0 0 0.6rem;
+}
+
+.mode-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.mode-option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.mode-option:hover { border-color: #93c5fd; background: #f8faff; }
+.mode-option.checked { border-color: #2563eb; background: #eff6ff; }
+
+.mode-option input[type="radio"] {
+  accent-color: #2563eb;
+  flex-shrink: 0;
+}
+
+.mode-icon { font-size: 1.3rem; flex-shrink: 0; }
+
+.mode-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  font-size: 0.9rem;
+  color: #111827;
+}
+
+.mode-text small {
+  font-size: 0.78rem;
+  color: #6b7280;
+  font-weight: 400;
+}
+
+/* ── Sheet preview grid ───────────────────────────────────────── */
+.preview-section {
+  margin-bottom: 1rem;
+}
+
+.sheet-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 0.6rem;
+}
+
+.sheet-card {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  text-align: center;
+}
+
+.sheet-icon { font-size: 1.5rem; }
+
+.sheet-name {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #111827;
+}
+
+.sheet-rows {
+  display: inline-block;
+  background: #dbeafe;
+  color: #1d4ed8;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.1rem 0.5rem;
+}
+
+/* ── File name preview ────────────────────────────────────────── */
+.filename-preview {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #f3f4f6;
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.filename-icon { font-size: 1rem; }
+
+.filename-text {
+  font-family: ui-monospace, monospace;
+  font-size: 0.875rem;
+  color: #374151;
+  word-break: break-all;
+}
+
+/* ── Footer ───────────────────────────────────────────────────── */
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #e5e7eb;
+}
+
+.back-btn {
+  background: #fff;
+  border: 1.5px solid #d1d5db;
+  border-radius: 8px;
+  padding: 0.55rem 1rem;
+  font-size: 0.88rem;
+  color: #374151;
+  cursor: pointer;
+}
+.back-btn:hover { background: #f9fafb; }
+
+.download-btn {
+  background: #16a34a;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 0.55rem 1.4rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.download-btn:hover { background: #15803d; }

@@ -1,0 +1,93 @@
+<!-- ═══════════════════════════════════════════════════════════════
+     PAGE SELECTOR MODAL
+     Fixed-position overlay shown after a PDF is uploaded.
+     The user picks which pages to include in the export.
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="backdrop" (click)="cancelled.emit()">
+  <div class="card" (click)="$event.stopPropagation()">
+
+    <!-- ── Header ─────────────────────────────────────────────── -->
+    <div class="card-header">
+      <div class="header-left">
+        <h2 class="card-title">Select Pages to Export</h2>
+        @if (fileName) {
+          <span class="file-chip">📄 {{ fileName }}</span>
+        }
+      </div>
+      <button class="close-btn" (click)="cancelled.emit()" aria-label="Close">✕</button>
+    </div>
+
+    <!-- ── Range input row ────────────────────────────────────── -->
+    <div class="range-row">
+      <input
+        type="text"
+        class="range-input"
+        [(ngModel)]="rangeInput"
+        placeholder="e.g. 1-3, 5, 7"
+        (keydown.enter)="parseRange()"
+        aria-label="Page range input"
+      />
+      <button class="range-apply-btn" (click)="parseRange()">Apply</button>
+    </div>
+
+    <!-- ── Quick select buttons ───────────────────────────────── -->
+    <div class="quick-row">
+      <button class="quick-btn" (click)="selectAll()">Select All</button>
+      <button class="quick-btn" (click)="clearAll()">Clear All</button>
+      <span class="total-pages-hint">{{ totalPages }} pages total</span>
+    </div>
+
+    <!-- ── Page chip grid ─────────────────────────────────────── -->
+    <div class="page-grid" role="group" aria-label="Page selection">
+      @for (n of pageNumbers; track n) {
+        <button
+          class="page-chip"
+          [class.selected]="selectedPages.has(n)"
+          (click)="togglePage(n)"
+          [attr.aria-pressed]="selectedPages.has(n)"
+          [attr.aria-label]="'Page ' + n"
+        >
+          @if (selectedPages.has(n)) {
+            <span class="chip-check">✓</span>
+          }
+          {{ n }}
+        </button>
+      }
+    </div>
+
+    <!-- ── Selected pages summary chips ─────────────────────────── -->
+    @if (selectedArray.length > 0) {
+      <div class="selected-summary">
+        <span class="summary-label">Selected:</span>
+        @for (n of selectedArray; track n) {
+          <span class="selected-chip">
+            {{ n }}
+            <button
+              class="chip-remove"
+              (click)="togglePage(n)"
+              [attr.aria-label]="'Remove page ' + n"
+            >×</button>
+          </span>
+        }
+      </div>
+    }
+
+    <!-- ── Footer ─────────────────────────────────────────────── -->
+    <div class="card-footer">
+      <span class="selection-count">
+        {{ selectedPages.size }} page{{ selectedPages.size !== 1 ? 's' : '' }} selected
+      </span>
+      <div class="footer-actions">
+        <button class="cancel-btn" (click)="cancelled.emit()">Cancel</button>
+        <button
+          class="confirm-btn"
+          [disabled]="selectedPages.size === 0"
+          (click)="confirmSelection()"
+        >
+          Confirm Selection
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>

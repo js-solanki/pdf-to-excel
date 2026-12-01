@@ -1,0 +1,78 @@
+<!-- ═══════════════════════════════════════════════════════════════
+     PAGE ADJUSTOR
+     Shows the PDF page on a canvas with draggable column-divider
+     lines (red) and margin boundary lines (blue dashed).
+     ═══════════════════════════════════════════════════════════════ -->
+<div
+  class="adj-stage"
+  [class.adding-cursor]="isAddingDivider"
+  (mousemove)="onMouseMove($event)"
+  (mouseup)="onMouseUp()"
+  (mouseleave)="onMouseLeave()"
+>
+  <!-- PDF page rendered onto this canvas -->
+  <canvas #adjCanvas (click)="addDividerAtClick($event)"></canvas>
+
+  <!-- ── Column divider lines ─────────────────────────────────── -->
+  @for (divX of dividers; track $index) {
+    <div
+      class="div-line"
+      [style.left.px]="divX * renderScale"
+      (mousedown)="startDragDivider($event, $index)"
+      title="Drag to reposition column divider"
+    >
+      <!-- Visible drag handle at top -->
+      <span class="drag-handle" aria-hidden="true">↔</span>
+
+      <!-- Delete button (shown on hover via CSS) -->
+      <button
+        class="delete-btn"
+        (click)="removeDivider($event, $index)"
+        title="Remove divider"
+        aria-label="Remove column divider"
+      >🗑</button>
+    </div>
+  }
+
+  <!-- ── Margin boundary lines ────────────────────────────────── -->
+  <!-- Top margin line -->
+  <div
+    class="margin-edge margin-edge-top"
+    [style.top.px]="marginTopPx"
+    (mousedown)="startDragMargin($event, 'top')"
+    title="Drag to set top margin"
+  >
+    <span class="margin-handle margin-handle-top" aria-hidden="true"></span>
+  </div>
+
+  <!-- Bottom margin line -->
+  <div
+    class="margin-edge margin-edge-bottom"
+    [style.top.px]="marginBottomPx"
+    (mousedown)="startDragMargin($event, 'bottom')"
+    title="Drag to set bottom margin"
+  >
+    <span class="margin-handle margin-handle-bottom" aria-hidden="true"></span>
+  </div>
+
+  <!-- Left margin line -->
+  <div
+    class="margin-edge margin-edge-left"
+    [style.left.px]="marginLeftPx"
+    (mousedown)="startDragMargin($event, 'left')"
+    title="Drag to set left margin"
+  >
+    <span class="margin-handle margin-handle-left" aria-hidden="true"></span>
+  </div>
+
+  <!-- Right margin line -->
+  <div
+    class="margin-edge margin-edge-right"
+    [style.left.px]="marginRightPx"
+    (mousedown)="startDragMargin($event, 'right')"
+    title="Drag to set right margin"
+  >
+    <span class="margin-handle margin-handle-right" aria-hidden="true"></span>
+  </div>
+
+</div>

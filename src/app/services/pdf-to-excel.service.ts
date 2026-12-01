@@ -11,7 +11,8 @@
  * None of this sends data to a server — everything runs inside the browser.
  */
 
-import { Injectable } from '@angular/core';
+import { inject, Injectable, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import * as pdfjsLib from 'pdfjs-dist';
 import * as XLSX from 'xlsx';
 
@@ -30,6 +31,21 @@ export interface TextCell {
   y: number;         // Vertical position (PDF counts from the bottom of the page)
   height: number;    // Font size in PDF units — used to judge line spacing tolerances
   isNumeric: boolean; // True if this cell looks like a number (e.g. "1,234.56" or "$99")
+}
+
+export interface PageMargin {
+  top: number;    // PDF units to exclude from the top of the page
+  bottom: number; // PDF units to exclude from the bottom of the page
+  left: number;   // PDF units to exclude from the left of the page
+  right: number;  // PDF units to exclude from the right of the page
+}
+
+export interface PageConfig {
+  pageNumber: number;      // 1-based page number
+  dividers: number[];      // X-coordinates of column dividers (PDF units)
+  margin: PageMargin;      // Active margin/crop for this page
+  rows: string[][];        // Current table rows for this page
+  gapMultiplier: number;   // Word merge gap multiplier for this page
 }
 
 /**
@@ -53,10 +69,27 @@ export interface ParsedDocument {
 })
 export class PdfToExcelService {
 
+  private platformId = inject(PLATFORM_ID);
+
   constructor() {
     // Tell PDF.js where to find its background worker script.
     // The worker runs PDF decoding in a separate thread so the UI stays responsive.
     pdfjsLib.GlobalWorkerOptions.workerSrc = '/assets/pdf.worker.min.mjs';
+  }
+
+  /**
+   * Quickly opens a PDF and returns the total number of pages.
+   * Does not read any text content — much faster than loadAndDetect for just
+   * finding out how many pages exist.
+   *
+   * @param file  The PDF File object.
+   * @returns     The total page count.
+   */
+  async scanPageCount(file: File): Promise<number> {
+    if (!isPlatformBrowser(this.platformId)) return 0;
+    const buffer = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+    return pdf.numPages;
   }
 
   // ─── Step 1: Parse the PDF ───────────────────────────────────────────────────
@@ -75,6 +108,9 @@ export class PdfToExcelService {
    * @returns                 A ParsedDocument with all the extracted data.
    */
   async loadAndDetect(file: File, wordGapMultiplier = 1.0): Promise<ParsedDocument> {
+    if (!isPlatformBrowser(this.platformId)) {
+      return { pageLines: [], pageWidth: 600, pageHeight: 800, dividers: [], rows: [] };
+    }
     // Read the file into a raw binary buffer that PDF.js can process
     const buffer = await file.arrayBuffer();
     const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
@@ -164,7 +200,7 @@ export class PdfToExcelService {
     const dividers = this.autoDetectDividers(pageLines.flat());
 
     // Build the initial table using the auto-detected dividers
-    const rows = this.buildTableFromDividers(pageLines, dividers);
+    const rows = this.buildTableFromDividers(pageLines, dividers, pageWidth, pageHeight);
 
     return { pageLines, pageWidth, pageHeight, dividers, rows };
   }
@@ -182,7 +218,7 @@ export class PdfToExcelService {
    * @param dividers   X coordinates of the vertical column boundaries (in PDF units).
    * @returns          A 2D array: rows[rowIndex][columnIndex] = cell text.
    */
-  buildTableFromDividers(pageLines: TextCell[][][], dividers: number[]): string[][] {
+  buildTableFromDividers(pageLines: TextCell[][][], dividers: number[], pageWidth = 600, pageHeight = 800, margin?: PageMargin): string[][] {
     // Always work with dividers sorted left-to-right
     const sortedDividers = [...dividers].sort((a, b) => a - b);
 
@@ -207,8 +243,14 @@ export class PdfToExcelService {
         metadataRows = preTable.map((l) => [l.map((c) => c.text).join('   ')]);
       }
 
+      // Apply margin filtering when a bounding box is set
+      const filteredBodyLines = margin
+        ? bodyLines.map(line => this.filterByMargin(line, margin, pageWidth, pageHeight))
+            .filter(line => line.length > 0)
+        : bodyLines;
+
       // ── Map each line to a row of cells ──────────────────────────────────────
-      let mappedRows: string[][] = bodyLines
+      let mappedRows: string[][] = filteredBodyLines
         // Skip lines that look like "Page 3 of 12" — these are page-number footers
         .filter((l) => !/page\s+\d+\s+of\s+\d+/i.test(l.map((c) => c.text).join(' ')))
         .map((line) => {
@@ -284,12 +326,14 @@ export class PdfToExcelService {
    * @param file        The PDF file to render.
    * @param canvas      The HTML canvas element to draw onto.
    * @param targetWidth The desired pixel width of the rendered image.
+   * @param pageNumber  The 1-based page number to render (defaults to 1).
    * @returns           The scale factor (screen pixels per PDF unit).
    */
-  async renderPagePreview(file: File, canvas: HTMLCanvasElement, targetWidth = 880): Promise<number> {
+  async renderPagePreview(file: File, canvas: HTMLCanvasElement, targetWidth = 640, pageNumber = 1): Promise<number> {
+    if (!isPlatformBrowser(this.platformId)) return 1;
     const buffer = await file.arrayBuffer();
     const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
-    const page = await pdf.getPage(1);
+    const page = await pdf.getPage(pageNumber);
 
     // Calculate the scale so the page exactly fills the target width
     const unscaledViewport = page.getViewport({ scale: 1.0 });
@@ -319,8 +363,66 @@ export class PdfToExcelService {
    * @param pdfFileName The original PDF filename — used to name the Excel file.
    */
   exportExcel(rows: string[][], pdfFileName: string): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    const workbook = XLSX.utils.book_new();
+    const worksheet = this.buildWorksheet(rows);
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Statement');
+    // Replace the .pdf extension with .xlsx for the download filename
+    const excelName = pdfFileName.replace(/\.pdf$/i, '') + '.xlsx';
+    XLSX.writeFile(workbook, excelName);
+  }
+
+  /**
+   * Writes multiple pages of table data to a .xlsx file and triggers a browser download.
+   *
+   * In 'multi' mode, each entry in `sheets` becomes a separate worksheet named after
+   * the entry's `name` field. Sheet names are truncated to 31 characters (Excel's limit).
+   *
+   * In 'single' mode, all rows from all entries are concatenated into one worksheet
+   * named 'All Pages', with an empty separator row between each page's data.
+   *
+   * @param sheets       Array of { name, rows } — one entry per selected page.
+   * @param pdfFileName  Original PDF filename — used to derive the .xlsx download name.
+   * @param mode         'multi' for one sheet per page, 'single' for all pages merged.
+   */
+  exportExcelMultiSheet(
+    sheets: { name: string; rows: string[][] }[],
+    pdfFileName: string,
+    mode: 'single' | 'multi'
+  ): void {
+    if (!isPlatformBrowser(this.platformId)) return;
     const workbook = XLSX.utils.book_new();
 
+    if (mode === 'multi') {
+      for (const sheet of sheets) {
+        const worksheet = this.buildWorksheet(sheet.rows);
+        // Excel sheet names must be ≤ 31 characters
+        const safeName = sheet.name.slice(0, 31);
+        XLSX.utils.book_append_sheet(workbook, worksheet, safeName);
+      }
+    } else {
+      // 'single' mode: concatenate all rows with one empty separator row between pages
+      const combined: string[][] = [];
+      sheets.forEach((sheet, idx) => {
+        if (idx > 0) combined.push([]); // empty separator row between pages
+        combined.push(...sheet.rows);
+      });
+      const worksheet = this.buildWorksheet(combined);
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'All Pages');
+    }
+
+    const excelName = pdfFileName.replace(/\.pdf$/i, '') + '.xlsx';
+    XLSX.writeFile(workbook, excelName);
+  }
+
+  /**
+   * Builds an XLSX worksheet from a 2D array of rows.
+   * Strips entirely empty columns and auto-fits column widths.
+   *
+   * @param rows  2D array: rows[rowIndex][colIndex] = cell text.
+   * @returns     A configured XLSX WorkSheet.
+   */
+  private buildWorksheet(rows: string[][]): XLSX.WorkSheet {
     // ── Find non-empty columns ────────────────────────────────────────────────
     // Scan every row to find which column indices have at least one value.
     // Single-cell rows (like metadata lines) are skipped because they span all columns.
@@ -352,11 +454,7 @@ export class PdfToExcelService {
       return { wch: Math.min(maxLen + 3, 55) };
     });
 
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Statement');
-
-    // Replace the .pdf extension with .xlsx for the download filename
-    const excelName = pdfFileName.replace(/\.pdf$/i, '') + '.xlsx';
-    XLSX.writeFile(workbook, excelName);
+    return worksheet;
   }
 
   // ─── Private helpers ─────────────────────────────────────────────────────────
@@ -583,5 +681,40 @@ export class PdfToExcelService {
       .map((c) => c.trim().toLowerCase().replace(/\s+/g, ' '))
       .filter((c) => c !== '')
       .join('|');
+  }
+
+  /**
+   * Filters the TextCell items in a single line to only those that fall
+   * within the user-defined margin boundaries.
+   *
+   * PDF coordinate system has Y=0 at the bottom of the page and Y=pageHeight at the top.
+   * - margin.top: pixels to exclude from the top → exclude cells where y > pageHeight - margin.top
+   * - margin.bottom: pixels to exclude from the bottom → exclude cells where y < margin.bottom
+   * - margin.left: pixels to exclude from the left → exclude cells where x1 < margin.left
+   * - margin.right: pixels to exclude from the right → exclude cells where x2 > pageWidth - margin.right
+   *
+   * @param line        One line of TextCell items (already sorted left-to-right).
+   * @param margin      The margin boundaries to apply.
+   * @param pageWidth   Width of the page in PDF units.
+   * @param pageHeight  Height of the page in PDF units.
+   * @returns           Filtered array of TextCell items within the margin.
+   */
+  private filterByMargin(
+    line: TextCell[],
+    margin: PageMargin,
+    pageWidth: number,
+    pageHeight: number
+  ): TextCell[] {
+    const minY = margin.bottom;
+    const maxY = pageHeight - margin.top;
+    const minX = margin.left;
+    const maxX = pageWidth - margin.right;
+
+    return line.filter(cell =>
+      cell.y >= minY &&
+      cell.y <= maxY &&
+      cell.x1 >= minX &&
+      cell.x2 <= maxX
+    );
   }
 }

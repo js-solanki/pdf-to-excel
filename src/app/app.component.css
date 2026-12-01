@@ -1,489 +1,76 @@
-/* ═══════════════════════════════════════════════════════════════════════════
-   LAYOUT — Page wrapper and overall spacing
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-/* Thin colored accent stripe at the very top of the page */
-.top-bar {
-  height: 4px;
-  background: linear-gradient(90deg, #ef4444 0%, #2563eb 100%);
-  position: sticky;
-  top: 0;
-  z-index: 100;
-}
-
-/* Centers all content and sets a max readable width */
-.wrapper {
-  max-width: 980px;
-  margin: 0 auto;
-  padding: 1.5rem 1.25rem 3rem;
-  font-family: system-ui, -apple-system, sans-serif;
-  color: #1f2937;
-}
-
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   HEADER — App title and icon row
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-.app-header {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 1.75rem;
-}
-
-.header-icon {
-  width: 52px;
-  height: 52px;
-  flex-shrink: 0;
-}
-
-.app-header h1 {
-  font-size: 1.75rem;
-  font-weight: 700;
-  color: #111827;
-  margin: 0 0 0.2rem;
-  letter-spacing: -0.5px;
-}
-
-.subtitle {
-  margin: 0;
-  color: #6b7280;
-  font-size: 0.95rem;
-}
-
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   UPLOAD ZONE — Drag-and-drop file picker card
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-/* The clickable/droppable card */
-.upload-box {
-  border: 2.5px dashed #d1d5db;
-  border-radius: 12px;
-  padding: 2.5rem 1.5rem;
-  text-align: center;
-  background: #f9fafb;
-  margin-bottom: 1.25rem;
-  cursor: pointer;
-  transition: border-color 0.2s, background 0.2s;
-}
-
-/* Hide the native file input — the styled label acts as the visible button */
-.upload-box input[type="file"] {
-  display: none;
-}
-
-/* Make the whole card area clickable via the label */
-.upload-box label {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.4rem;
-  cursor: pointer;
-}
-
-/* Large emoji icon above the text */
-.upload-icon {
-  font-size: 2.5rem;
-  line-height: 1;
-  display: block;
-  margin-bottom: 0.25rem;
-}
-
-/* Primary instruction text */
-.upload-primary {
-  font-size: 1rem;
-  font-weight: 600;
-  color: #2563eb;
-}
-
-/* Secondary instruction (smaller, grey) */
-.upload-secondary {
-  font-size: 0.82rem;
-  color: #9ca3af;
-}
-
-/* Filename shown after a file is selected */
-.upload-filename {
-  font-size: 1rem;
-  font-weight: 600;
-  color: #111827;
-}
-
-/* "Click to change" hint below the filename */
-.upload-change {
-  font-size: 0.8rem;
-  color: #6b7280;
-}
-
-/* Blue highlight when user is hovering a dragged file over the zone */
-.upload-box.drag-over {
-  border-color: #2563eb;
-  background: #eff6ff;
-}
-
-/* Subtle green tint once a file has been successfully picked */
-.upload-box.has-file {
-  border-color: #16a34a;
-  border-style: solid;
-  background: #f0fdf4;
-}
-
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   SPINNER — Animated loading indicator
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-/* Centres the spinner and label vertically */
-.spinner-wrap {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 1.25rem 0;
-  color: #6b7280;
-  font-size: 0.95rem;
-}
-
-/* The spinning ring itself — drawn with a border trick */
-.spinner {
-  width: 28px;
-  height: 28px;
-  border: 3px solid #e5e7eb;        /* light grey full ring */
-  border-top-color: #2563eb;        /* blue arc that spins */
-  border-radius: 50%;
-  animation: spin 0.75s linear infinite;
-  flex-shrink: 0;
-}
-
-/* Rotation keyframe — goes from 0° to 360° continuously */
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-.spinner-label {
-  font-weight: 500;
-}
-
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   ERROR MESSAGE
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-.error-msg {
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  border-radius: 8px;
-  padding: 0.75rem 1rem;
-  color: #dc2626;
-  font-weight: 500;
-  margin-bottom: 1rem;
-  font-size: 0.9rem;
-}
-
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   TOOLBAR — Gap slider, Add Divider button, Download button, hint
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-.toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 1rem;
-  margin: 1.25rem 0;
-  flex-wrap: wrap;
-}
-
-/* Left cluster: slider + add button + hint */
-.toolbar-left {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-
-/* Individual control row (label + input) */
-.control-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-}
-
-.control-label {
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: #374151;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-/* The numeric value shown next to the slider (e.g. "1.2×") */
-.gap-value {
-  font-weight: 700;
-  color: #2563eb;
-  font-size: 0.88rem;
-}
-
-/* Range slider styling */
-input[type="range"] {
-  accent-color: #2563eb;
-  width: 200px;
-  cursor: pointer;
-}
-
-/* "+ Add Divider" toggle button */
-.add-divider-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.45rem 0.9rem;
-  background: #fff;
-  color: #374151;
-  border: 1.5px solid #d1d5db;
-  border-radius: 6px;
-  font-size: 0.88rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
-  width: fit-content;
-}
-
-.add-divider-btn:hover {
-  border-color: #2563eb;
-  color: #2563eb;
-  background: #eff6ff;
-}
-
-/* When Add mode is active, the button lights up blue */
-.add-divider-btn.active {
-  background: #2563eb;
-  color: #fff;
-  border-color: #2563eb;
-}
-
-/* Hint callout box — explains the interaction model */
-.hint-callout {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.4rem;
-  background: #fffbeb;
-  border: 1px solid #fde68a;
-  border-radius: 6px;
-  padding: 0.5rem 0.75rem;
-  font-size: 0.8rem;
-  color: #92400e;
-  max-width: 480px;
-}
-
-.hint-icon {
-  flex-shrink: 0;
-  font-size: 0.95rem;
-}
-
-/* Green Download button */
-.download-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.65rem 1.4rem;
-  background: #16a34a;
-  color: #fff;
-  border: none;
-  border-radius: 8px;
-  font-size: 0.95rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.15s;
-  white-space: nowrap;
-  align-self: center;
-}
-
-.download-btn:hover {
-  background: #15803d;
-}
-
-/* Shared icon span used in both buttons */
-.btn-icon {
-  font-size: 1.1rem;
-  line-height: 1;
-}
-
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   PDF STAGE — Canvas container and divider line overlays
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-/* Wraps the canvas and positions divider lines on top of it */
-.pdf-stage {
-  position: relative;
-  display: inline-block;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  overflow: hidden;
-  user-select: none;      /* Prevents text selection while dragging */
-  margin-bottom: 1.75rem;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.07);
-  cursor: crosshair;      /* Default: indicates you can click to do something */
-}
-
-/* When "Add Divider" mode is active, show a crosshair cursor over the canvas */
-.pdf-stage.adding-cursor {
-  cursor: cell;
-}
-
-.pdf-stage canvas {
-  display: block;
-}
-
-/* Each red vertical column-divider line */
-.divider-line {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  background: #ef4444;
-  cursor: ew-resize;      /* Left-right resize cursor indicates it's draggable */
-  z-index: 10;
-  transition: background 0.1s;
-}
-
-.divider-line:hover {
-  background: #b91c1c;
-  width: 4px;
-}
-
-/* Drag handle badge at the top of each line */
-.drag-handle {
-  position: absolute;
-  top: 6px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #ef4444;
-  color: #fff;
-  font-size: 11px;
-  padding: 2px 5px;
-  border-radius: 4px;
-  pointer-events: none;   /* Pass mouse events through to the line behind it */
-  white-space: nowrap;
-}
-
-/* Trash (delete) button that sits below the drag handle */
-.delete-btn {
-  position: absolute;
-  top: 36px;             /* Sits just below the drag handle */
-  left: 50%;
-  transform: translateX(-50%);
-  background: #fff;
-  border: 1.5px solid #ef4444;
-  border-radius: 5px;
-  font-size: 13px;
-  line-height: 1;
-  padding: 3px 5px;
-  cursor: pointer;
-  color: #ef4444;
-  opacity: 0;             /* Hidden by default — only shown on line hover */
-  transition: opacity 0.15s;
-  pointer-events: auto;
-  white-space: nowrap;
-}
-
-/* Show the trash button when hovering the divider line */
-.divider-line:hover .delete-btn {
-  opacity: 1;
-}
-
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   TABLE — Excel output preview
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-.preview-heading {
-  font-size: 1rem;
-  font-weight: 700;
-  color: #111827;
-  margin: 0 0 0.6rem;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-/* Row-count badge next to the heading */
-.row-count {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: #fff;
-  background: #2563eb;
-  border-radius: 999px;
-  padding: 2px 9px;
-}
-
-/* Scrollable container so wide tables don't break the layout */
-.table-container {
-  overflow-x: auto;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  max-height: 460px;
-  overflow-y: auto;
-  box-shadow: inset 0 -4px 8px rgba(0,0,0,0.03);
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.84rem;
-}
-
-/* Header row — bold text on a light blue background */
-thead th {
-  background: #eff6ff;
-  color: #1e40af;
-  font-weight: 700;
-  padding: 0.5rem 0.7rem;
-  border: 1px solid #dbeafe;
-  text-align: left;
-  position: sticky;
-  top: 0;
-  white-space: nowrap;
-}
-
-/* Body cells */
-td {
-  border: 1px solid #e5e7eb;
-  padding: 0.4rem 0.65rem;
-  white-space: nowrap;
-  color: #374151;
-}
-
-/* Alternating row shading for readability */
-tbody tr:nth-child(even) {
-  background: #f9fafb;
-}
-
-tbody tr:hover {
-  background: #f0f9ff;
-}
-
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   FOOTER
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-.app-footer {
-  margin-top: 3rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid #e5e7eb;
-  font-size: 0.8rem;
-  color: #9ca3af;
-  text-align: center;
-}
-
-.app-footer a {
-  color: #6b7280;
-  text-decoration: none;
-}
-
-.app-footer a:hover {
-  color: #2563eb;
-  text-decoration: underline;
-}
+.top-bar{height:4px;background:linear-gradient(90deg,#ef4444 0%,#2563eb 100%);position:sticky;top:0;z-index:100}
+.wrapper{max-width:980px;margin:0 auto;padding:1.5rem 1.25rem 3rem;font-family:system-ui,-apple-system,sans-serif;color:#1f2937}
+.app-header{display:flex;align-items:center;gap:1rem;margin-bottom:1.75rem}
+.header-icon{width:52px;height:52px;flex-shrink:0}
+.app-header h1{font-size:1.75rem;font-weight:700;color:#111827;margin:0 0 0.2rem;letter-spacing:-0.5px}
+.subtitle{margin:0;color:#6b7280;font-size:0.95rem}
+.upload-box{border:2.5px dashed #d1d5db;border-radius:12px;padding:2.5rem 1.5rem;text-align:center;background:#f9fafb;margin-bottom:1.25rem;cursor:pointer;transition:border-color 0.2s,background 0.2s}
+.upload-box input[type="file"]{display:none}
+.upload-box label{display:flex;flex-direction:column;align-items:center;gap:0.4rem;cursor:pointer}
+.upload-icon{font-size:2.5rem;line-height:1;display:block;margin-bottom:0.25rem}
+.upload-primary{font-size:1rem;font-weight:600;color:#2563eb}
+.upload-secondary{font-size:0.82rem;color:#9ca3af}
+.upload-filename{font-size:1rem;font-weight:600;color:#111827}
+.upload-change{font-size:0.8rem;color:#6b7280}
+.upload-box.drag-over{border-color:#2563eb;background:#eff6ff}
+.upload-box.has-file{border-color:#16a34a;border-style:solid;background:#f0fdf4}
+.spinner-wrap{display:flex;align-items:center;gap:0.75rem;padding:1.25rem 0;color:#6b7280;font-size:0.95rem}
+.spinner{width:28px;height:28px;border:3px solid #e5e7eb;border-top-color:#2563eb;border-radius:50%;animation:spin 0.75s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spinner-label{font-weight:500}
+.error-msg{background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:0.75rem 1rem;color:#dc2626;font-weight:500;margin-bottom:1rem;font-size:0.9rem}
+.preview-heading{font-size:1rem;font-weight:700;color:#111827;margin:0 0 0.6rem;display:flex;align-items:center;gap:0.5rem}
+.row-count{font-size:0.8rem;font-weight:600;color:#fff;background:#2563eb;border-radius:999px;padding:2px 9px}
+.table-container{overflow-x:auto;border:1px solid #e5e7eb;border-radius:8px;max-height:460px;overflow-y:auto;box-shadow:inset 0 -4px 8px rgba(0,0,0,.03)}
+table{width:100%;border-collapse:collapse;font-size:0.84rem}
+thead th{background:#eff6ff;color:#1e40af;font-weight:700;padding:0.5rem 0.7rem;border:1px solid #dbeafe;text-align:left;position:sticky;top:0;white-space:nowrap}
+td{border:1px solid #e5e7eb;padding:0.4rem 0.65rem;white-space:nowrap;color:#374151}
+tbody tr:nth-child(even){background:#f9fafb}
+tbody tr:hover{background:#f0f9ff}
+.app-footer{margin-top:3rem;padding-top:1.25rem;border-top:1px solid #e5e7eb;font-size:0.8rem;color:#9ca3af;text-align:center}
+.app-footer a{color:#6b7280;text-decoration:none}
+.app-footer a:hover{color:#2563eb;text-decoration:underline}
+.step-progress{display:flex;align-items:center;margin-bottom:1.5rem;padding:0 0.25rem}
+.step{display:flex;flex-direction:column;align-items:center;gap:0.3rem;color:#9ca3af;font-size:0.8rem;white-space:nowrap;min-width:0}
+.step.active{color:#2563eb;font-weight:700}
+.step.done{color:#16a34a}
+.step-num{width:28px;height:28px;border-radius:50%;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:700;background:white;flex-shrink:0}
+.step.done .step-num{background:#16a34a;color:white;border-color:#16a34a}
+.step.active .step-num{background:#2563eb;color:white;border-color:#2563eb}
+.step-label{font-size:0.75rem;font-weight:500}
+.step-connector{flex:1;height:2px;background:#e5e7eb;margin:0 0.4rem 1.2rem;min-width:1.5rem}
+.adjust-layout{display:grid;grid-template-columns:260px 1fr;gap:1.25rem;align-items:start}
+.adj-sidebar{background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:1rem;position:sticky;top:1rem;overflow-y:auto;max-height:calc(100vh - 2rem)}
+.sidebar-heading{font-size:0.88rem;font-weight:700;color:#374151;margin:0 0 0.6rem;text-transform:uppercase;letter-spacing:0.04em}
+.page-list{display:flex;flex-direction:column;gap:0.4rem;margin-bottom:0.25rem}
+.page-card{display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0.75rem;border-radius:7px;border:1.5px solid #e5e7eb;background:white;cursor:pointer;font-size:0.84rem;transition:border-color 0.15s,background 0.15s;text-align:left;width:100%}
+.page-card:hover{border-color:#93c5fd;background:#f8faff}
+.page-card.active{border-color:#2563eb;background:#eff6ff;font-weight:600;color:#1e40af}
+.pg-num{font-weight:500}
+.row-count-badge{font-size:0.72rem;background:#e5e7eb;color:#6b7280;border-radius:999px;padding:0.1rem 0.5rem;font-weight:500}
+.page-card.active .row-count-badge{background:#bfdbfe;color:#1d4ed8}
+.sidebar-section{margin-top:1rem;padding-top:1rem;border-top:1px solid #e5e7eb}
+.section-title{display:flex;justify-content:space-between;align-items:center;font-size:0.8rem;font-weight:600;color:#374151;margin-bottom:0.4rem}
+.gap-val{font-weight:700;color:#2563eb}
+input[type="range"]{accent-color:#2563eb;width:100%;cursor:pointer}
+.margin-inputs{display:grid;grid-template-columns:1fr 1fr;gap:0.4rem;margin-bottom:0.5rem}
+.margin-label{display:flex;flex-direction:column;gap:0.2rem;font-size:0.78rem;color:#6b7280;font-weight:500}
+.margin-label input[type="number"]{width:100%;padding:0.3rem 0.4rem;border:1px solid #d1d5db;border-radius:5px;font-size:0.82rem;color:#111827;outline:none;box-sizing:border-box}
+.margin-label input[type="number"]:focus{border-color:#2563eb}
+.apply-margins-btn{width:100%;padding:0.4rem 0.5rem;background:#fff;border:1.5px solid #2563eb;color:#2563eb;border-radius:6px;font-size:0.8rem;font-weight:600;cursor:pointer;transition:background 0.15s}
+.apply-margins-btn:hover{background:#eff6ff}
+.reset-page-btn{width:100%;margin-top:0.4rem;padding:0.4rem 0.5rem;background:#fff;border:1.5px solid #d1d5db;color:#6b7280;border-radius:6px;font-size:0.8rem;font-weight:600;cursor:pointer;transition:background 0.15s,border-color 0.15s}
+.reset-page-btn:hover{border-color:#9ca3af;background:#f9fafb}
+.add-divider-btn{display:inline-flex;align-items:center;gap:0.4rem;padding:0.45rem 0.9rem;background:#fff;color:#374151;border:1.5px solid #d1d5db;border-radius:6px;font-size:0.88rem;font-weight:600;cursor:pointer;transition:background 0.15s,border-color 0.15s,color 0.15s;width:fit-content}
+.add-divider-btn:hover{border-color:#2563eb;color:#2563eb;background:#eff6ff}
+.add-divider-btn.active{background:#2563eb;color:#fff;border-color:#2563eb}
+.btn-icon{font-size:1.1rem;line-height:1}
+.hint-callout{display:flex;align-items:flex-start;gap:0.4rem;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:0.5rem 0.75rem;font-size:0.8rem;color:#92400e;max-width:480px}
+.hint-icon{flex-shrink:0;font-size:0.95rem}
+.sidebar-actions{margin-top:1.25rem;display:flex;flex-direction:column;gap:0.5rem}
+.back-btn{width:100%;padding:0.5rem;background:#fff;border:1.5px solid #d1d5db;border-radius:7px;font-size:0.88rem;color:#374151;cursor:pointer}
+.back-btn:hover{background:#f9fafb;border-color:#9ca3af}
+.proceed-btn{width:100%;padding:0.55rem;background:#16a34a;color:#fff;border:none;border-radius:7px;font-size:0.9rem;font-weight:700;cursor:pointer;transition:background 0.15s}
+.proceed-btn:hover{background:#15803d}
+.adj-main{min-width:0}
+.warning-chip{display:inline-flex;align-items:center;gap:0.4rem;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;border-radius:7px;padding:0.4rem 0.75rem;font-size:0.82rem;font-weight:500;margin-bottom:0.75rem}

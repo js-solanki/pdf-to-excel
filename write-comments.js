@@ -1,0 +1,1 @@
+﻿const fs=require("fs");const p="g:/Projects/pdf-to-excel/";const files={};

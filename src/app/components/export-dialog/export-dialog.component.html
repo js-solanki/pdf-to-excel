@@ -1,0 +1,78 @@
+<!-- ═══════════════════════════════════════════════════════════════
+     EXPORT DIALOG MODAL
+     Final step: choose single or multi-sheet export, preview the
+     sheet structure, then download.
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="backdrop" (click)="cancelled.emit()">
+  <div class="card" (click)="$event.stopPropagation()">
+
+    <!-- ── Header ─────────────────────────────────────────────── -->
+    <div class="card-header">
+      <h2 class="card-title">Export to Excel</h2>
+      <button class="close-btn" (click)="cancelled.emit()" aria-label="Close">✕</button>
+    </div>
+
+    <!-- ── Mode radio group ───────────────────────────────────── -->
+    <div class="mode-section">
+      <p class="mode-label">Export format</p>
+      <div class="mode-options">
+        <label class="mode-option" [class.checked]="exportMode === 'multi'">
+          <input
+            type="radio"
+            name="exportMode"
+            value="multi"
+            [(ngModel)]="exportMode"
+          />
+          <span class="mode-icon">🗂</span>
+          <span class="mode-text">
+            <strong>One sheet per page</strong>
+            <small>Each selected page becomes a separate tab</small>
+          </span>
+        </label>
+
+        <label class="mode-option" [class.checked]="exportMode === 'single'">
+          <input
+            type="radio"
+            name="exportMode"
+            value="single"
+            [(ngModel)]="exportMode"
+          />
+          <span class="mode-icon">📋</span>
+          <span class="mode-text">
+            <strong>All pages in one sheet</strong>
+            <small>All pages merged into a single tab</small>
+          </span>
+        </label>
+      </div>
+    </div>
+
+    <!-- ── Sheet structure preview ───────────────────────────── -->
+    <div class="preview-section">
+      <p class="preview-label">Sheet structure preview</p>
+      <div class="sheet-grid">
+        @for (sheet of sheetPreviews; track sheet.name) {
+          <div class="sheet-card">
+            <span class="sheet-icon" aria-hidden="true">📊</span>
+            <span class="sheet-name">{{ sheet.name }}</span>
+            <span class="sheet-rows">{{ sheet.rowCount }} row{{ sheet.rowCount !== 1 ? 's' : '' }}</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- ── File name preview ──────────────────────────────────── -->
+    <div class="filename-preview">
+      <span class="filename-icon" aria-hidden="true">📄</span>
+      <span class="filename-text">{{ outputFileName }}</span>
+    </div>
+
+    <!-- ── Footer ─────────────────────────────────────────────── -->
+    <div class="card-footer">
+      <button class="back-btn" (click)="cancelled.emit()">← Back</button>
+      <button class="download-btn" (click)="confirmExport()">
+        ↓ Download .xlsx
+      </button>
+    </div>
+
+  </div>
+</div>

@@ -1,13 +1,14 @@
 <!-- ═══════════════════════════════════════════════════════════════════
-     TOP BAR + HEADER
-     A thin accent bar at the very top, followed by the app title and subtitle.
+     TOP BAR
      ═══════════════════════════════════════════════════════════════════ -->
 <div class="top-bar"></div>
 
 <main class="wrapper">
 
+  <!-- ═══════════════════════════════════════════════════════════════════
+       HEADER
+       ═══════════════════════════════════════════════════════════════════ -->
   <header class="app-header">
-    <!-- PDF-to-table SVG icon -->
     <svg class="header-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
       <rect x="4" y="4" width="24" height="30" rx="3" fill="#ef4444" opacity="0.15"/>
       <rect x="4" y="4" width="24" height="30" rx="3" stroke="#ef4444" stroke-width="2.5"/>
@@ -25,178 +26,315 @@
       <line x1="36" y1="33" x2="42" y2="33" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round"/>
       <line x1="36" y1="36" x2="42" y2="36" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round"/>
     </svg>
-
     <div>
       <h1>PDF → Excel Converter</h1>
-      <p class="subtitle">Upload a PDF, fine-tune the column dividers, and download as <strong>.xlsx</strong></p>
+      <p class="subtitle">Upload a PDF, select pages, adjust column dividers, and download as <strong>.xlsx</strong></p>
     </div>
   </header>
 
   <!-- ═══════════════════════════════════════════════════════════════════
-       UPLOAD ZONE
-       Accepts a file either by clicking the label or dragging and dropping.
-       The actual <input> is hidden; the styled card acts as the visible target.
+       STEP PROGRESS BAR (hidden on upload step)
        ═══════════════════════════════════════════════════════════════════ -->
-  <div
-    class="upload-box"
-    [class.drag-over]="isDragOver()"
-    [class.has-file]="!!fileName()"
-    (dragover)="onDragOver($event)"
-    (dragleave)="onDragLeave()"
-    (drop)="onDrop($event)"
-  >
-    <!-- Hidden file input — clicking the label below triggers it -->
-    <input type="file" id="pdfInput" accept="application/pdf" (change)="onFileChange($event)" />
-
-    <label for="pdfInput">
-      @if (fileName()) {
-        <!-- Show a file icon and the name once a file has been chosen -->
-        <span class="upload-icon">📄</span>
-        <span class="upload-filename">{{ fileName() }}</span>
-        <span class="upload-change">Click to change file</span>
-      } @else {
-        <!-- Default prompt before any file is selected -->
-        <span class="upload-icon">📂</span>
-        <span class="upload-primary">Drop a PDF here, or click to browse</span>
-        <span class="upload-secondary">Only text-based PDFs are supported (not scanned images)</span>
-      }
-    </label>
-  </div>
-
-  <!-- Error message shown in red when parsing fails -->
-  @if (errorMessage()) {
-    <p class="error-msg">⚠️ {{ errorMessage() }}</p>
+  @if (workflow() !== 'upload') {
+    <nav class="step-progress" aria-label="Workflow progress">
+      <div
+        class="step"
+        [class.active]="workflow() === 'select-pages'"
+        [class.done]="workflow() === 'adjust' || workflow() === 'export'"
+        [attr.aria-current]="workflow() === 'select-pages' ? 'step' : null"
+      >
+        <span class="step-num">1</span>
+        <span class="step-label">Select Pages</span>
+      </div>
+      <div class="step-connector" aria-hidden="true"></div>
+      <div
+        class="step"
+        [class.active]="workflow() === 'adjust'"
+        [class.done]="workflow() === 'export'"
+        [attr.aria-current]="workflow() === 'adjust' ? 'step' : null"
+      >
+        <span class="step-num">2</span>
+        <span class="step-label">Adjust</span>
+      </div>
+      <div class="step-connector" aria-hidden="true"></div>
+      <div
+        class="step"
+        [class.active]="workflow() === 'export'"
+        [attr.aria-current]="workflow() === 'export' ? 'step' : null"
+      >
+        <span class="step-num">3</span>
+        <span class="step-label">Export</span>
+      </div>
+    </nav>
   }
 
   <!-- ═══════════════════════════════════════════════════════════════════
-       LOADING SPINNER
-       Shown while the PDF is being read and the table is being built.
+       MAIN WORKFLOW SWITCH
        ═══════════════════════════════════════════════════════════════════ -->
-  @if (isLoading()) {
-    <div class="spinner-wrap">
-      <div class="spinner"></div>
-      <span class="spinner-label">Reading PDF layout…</span>
-    </div>
-  }
+  @switch (workflow()) {
 
-  <!-- ═══════════════════════════════════════════════════════════════════
-       TOOLBAR + PDF PREVIEW + TABLE
-       Only shown after a PDF has been successfully parsed.
-       ═══════════════════════════════════════════════════════════════════ -->
-  @if (doc()) {
+    <!-- ── Step 0: Upload ───────────────────────────────────────────── -->
+    @case ('upload') {
 
-    <!-- ── Toolbar ─────────────────────────────────────────────────── -->
-    <div class="toolbar">
-
-      <!-- Left side: gap slider + divider add button + hint -->
-      <div class="toolbar-left">
-
-        <!-- Word Merge Gap slider -->
-        <div class="control-group">
-          <label class="control-label" for="gapSlider">
-            Word Merge Gap
-            <span class="gap-value">{{ gapMultiplier() }}×</span>
-          </label>
-          <input
-            id="gapSlider"
-            type="range"
-            min="0.5"
-            max="2.0"
-            step="0.1"
-            [value]="gapMultiplier()"
-            (input)="onGapChange($event)"
-          />
-        </div>
-
-        <!-- Add Divider toggle button -->
-        <button
-          class="add-divider-btn"
-          [class.active]="isAddingDivider()"
-          (click)="toggleAddingDivider()"
-          title="Click to enable, then click on the PDF to place a divider line"
-        >
-          <span class="btn-icon">＋</span>
-          {{ isAddingDivider() ? 'Click on PDF to place…' : 'Add Divider' }}
-        </button>
-
-        <!-- Hint callout -->
-        <div class="hint-callout">
-          <span class="hint-icon">💡</span>
-          <span>
-            <strong>Drag</strong> a red line to reposition it &nbsp;·&nbsp;
-            <strong>🗑</strong> to delete it &nbsp;·&nbsp;
-            <strong>+ Add Divider</strong> to place a new one
-          </span>
-        </div>
+      <div
+        class="upload-box"
+        [class.drag-over]="isDragOver()"
+        [class.has-file]="!!fileName()"
+        (dragover)="onDragOver($event)"
+        (dragleave)="onDragLeave()"
+        (drop)="onDrop($event)"
+      >
+        <input type="file" id="pdfInput" accept="application/pdf" (change)="onFileChange($event)" />
+        <label for="pdfInput">
+          @if (fileName()) {
+            <span class="upload-icon">📄</span>
+            <span class="upload-filename">{{ fileName() }}</span>
+            <span class="upload-change">Click to change file</span>
+          } @else {
+            <span class="upload-icon">📂</span>
+            <span class="upload-primary">Drop a PDF here, or click to browse</span>
+            <span class="upload-secondary">Only text-based PDFs are supported (not scanned images)</span>
+          }
+        </label>
       </div>
 
-      <!-- Right side: download button -->
-      <button class="download-btn" (click)="download()">
-        <span class="btn-icon">↓</span> Download .xlsx
-      </button>
-    </div>
+      @if (errorMessage()) {
+        <p class="error-msg">⚠️ {{ errorMessage() }}</p>
+      }
 
-    <!-- ── PDF Stage (canvas + divider lines overlay) ───────────────── -->
-    <div
-      class="pdf-stage"
-      [class.adding-cursor]="isAddingDivider()"
-      (mousemove)="onMouseMove($event)"
-      (mouseup)="draggingIdx = null"
-      (mouseleave)="draggingIdx = null"
-    >
-      <!-- The canvas where the PDF first page is rendered -->
-      <canvas #pdfCanvas (click)="addDivider($event)"></canvas>
-
-      <!-- Overlay one red vertical line per divider position -->
-      @for (divX of dividers(); track $index) {
-        <div
-          class="divider-line"
-          [style.left.px]="divX * renderScale()"
-          (mousedown)="startDrag($event, $index)"
-          title="Drag to reposition"
-        >
-          <!-- Drag handle at the top of the line -->
-          <span class="drag-handle" title="Drag to move">↔</span>
-
-          <!-- Trash button to delete this divider line -->
-          <button
-            class="delete-btn"
-            (click)="removeDivider($event, $index)"
-            title="Remove this divider"
-          >🗑</button>
+      @if (isLoading()) {
+        <div class="spinner-wrap">
+          <div class="spinner"></div>
+          <span class="spinner-label">Scanning PDF…</span>
         </div>
       }
-    </div>
+    }
 
-    <!-- ── Excel Table Preview ───────────────────────────────────────── -->
-    <h3 class="preview-heading">
-      Excel Preview
-      <span class="row-count">{{ rows().length }} row{{ rows().length !== 1 ? 's' : '' }}</span>
-    </h3>
+    <!-- ── Step 1: Select Pages ─────────────────────────────────────── -->
+    @case ('select-pages') {
+      <!-- Show the upload zone in read-only mode (file already chosen) -->
+      <div class="upload-box has-file">
+        <label>
+          <span class="upload-icon">📄</span>
+          <span class="upload-filename">{{ fileName() }}</span>
+          <span class="upload-change">{{ totalPages() }} pages detected</span>
+        </label>
+      </div>
 
-    <div class="table-container">
-      <table>
-        <!-- First row is treated as the header (bold + shaded) -->
-        @if (rows().length > 0) {
-          <thead>
-            <tr>
-              @for (cell of rows()[0]; track $index) {
-                <th>{{ cell }}</th>
+      @if (isLoading()) {
+        <div class="spinner-wrap">
+          <div class="spinner"></div>
+          <span class="spinner-label">Reading PDF layout…</span>
+        </div>
+      }
+
+      @if (errorMessage()) {
+        <p class="error-msg">⚠️ {{ errorMessage() }}</p>
+      }
+
+      <!-- Page selector dialog overlaid above -->
+      <app-page-selector
+        [totalPages]="totalPages()"
+        [fileName]="fileName()"
+        (pagesConfirmed)="onPagesConfirmed($event)"
+        (cancelled)="workflow.set('upload')"
+      />
+    }
+
+    <!-- ── Step 2: Adjust per-page columns & margins ──────────────── -->
+    @case ('adjust') {
+
+      @if (isLoading()) {
+        <div class="spinner-wrap">
+          <div class="spinner"></div>
+          <span class="spinner-label">Reading PDF layout…</span>
+        </div>
+      }
+
+      @if (!isLoading()) {
+        <div class="adjust-layout">
+
+          <!-- LEFT SIDEBAR -->
+          <aside class="adj-sidebar">
+
+            <!-- Page list -->
+            <h3 class="sidebar-heading">Pages</h3>
+            <div class="page-list">
+              @for (pg of selectedPages(); track pg; let i = $index) {
+                <button
+                  class="page-card"
+                  [class.active]="activePageIdx() === i"
+                  (click)="activePageIdx.set(i)"
+                >
+                  <span class="pg-num">Page {{ pg }}</span>
+                  <span class="row-count-badge">{{ pageConfigs()[i] ? pageConfigs()[i].rows.length : 0 }} rows</span>
+                </button>
               }
-            </tr>
-          </thead>
-        }
-        <tbody>
-          @for (row of rows().slice(1); track $index) {
-            <tr>
-              @for (cell of row; track $index) {
-                <td>{{ cell }}</td>
+            </div>
+
+            <!-- Word Merge Gap slider -->
+            <div class="sidebar-section">
+              <label class="section-title">
+                Word Merge Gap
+                <span class="gap-val">{{ gapMultiplier() }}×</span>
+              </label>
+              <input
+                type="range"
+                min="0.5"
+                max="2.0"
+                step="0.1"
+                [value]="gapMultiplier()"
+                (input)="onGapChange($event)"
+              />
+            </div>
+
+            <!-- Margin inputs -->
+            <div class="sidebar-section">
+              <label class="section-title">Page Margins (PDF units)</label>
+              <div class="margin-inputs">
+                <label class="margin-label">
+                  Top
+                  <input
+                    type="number"
+                    min="0"
+                    [value]="activeConfig?.margin?.top ?? 0"
+                    (input)="onMarginInput('top', $event)"
+                  />
+                </label>
+                <label class="margin-label">
+                  Bottom
+                  <input
+                    type="number"
+                    min="0"
+                    [value]="activeConfig?.margin?.bottom ?? 0"
+                    (input)="onMarginInput('bottom', $event)"
+                  />
+                </label>
+                <label class="margin-label">
+                  Left
+                  <input
+                    type="number"
+                    min="0"
+                    [value]="activeConfig?.margin?.left ?? 0"
+                    (input)="onMarginInput('left', $event)"
+                  />
+                </label>
+                <label class="margin-label">
+                  Right
+                  <input
+                    type="number"
+                    min="0"
+                    [value]="activeConfig?.margin?.right ?? 0"
+                    (input)="onMarginInput('right', $event)"
+                  />
+                </label>
+              </div>
+              <button class="apply-margins-btn" (click)="onApplyMarginsToAll()">
+                ⬡ Apply margins to all pages
+              </button>
+            </div>
+
+            <!-- Divider controls -->
+            <div class="sidebar-section">
+              <button
+                class="add-divider-btn"
+                [class.active]="isAddingDivider()"
+                (click)="isAddingDivider.set(!isAddingDivider())"
+              >
+                <span class="btn-icon">＋</span>
+                {{ isAddingDivider() ? 'Click on PDF to place…' : 'Add Divider' }}
+              </button>
+              <button class="reset-page-btn" (click)="onResetPage()">
+                ↺ Reset page
+              </button>
+            </div>
+
+            <!-- Navigation actions -->
+            <div class="sidebar-actions">
+              <button class="back-btn" (click)="workflow.set('select-pages')">← Back</button>
+              <button class="proceed-btn" (click)="workflow.set('export')">Proceed to Export →</button>
+            </div>
+
+          </aside>
+
+          <!-- RIGHT MAIN AREA -->
+          <div class="adj-main">
+
+            @if (activeConfig) {
+              <!-- Warning for pages with no detectable text -->
+              @if (activeConfig.rows.length === 0) {
+                <div class="warning-chip">
+                  ⚠ No text found on this page — it may be a scanned image
+                </div>
               }
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
+
+              <!-- PDF canvas with dividers and margin lines -->
+              <app-page-adjustor
+                [file]="currentFile()"
+                [pageNumber]="selectedPages()[activePageIdx()]"
+                [pageWidth]="doc()?.pageWidth ?? 600"
+                [pageHeight]="doc()?.pageHeight ?? 800"
+                [dividers]="activeConfig.dividers"
+                [margin]="activeConfig.margin"
+                [isAddingDivider]="isAddingDivider()"
+                (dividersChange)="onPageConfigDividersChange($event)"
+                (marginChange)="onPageConfigMarginChange($event)"
+                (scaleReady)="currentScale.set($event)"
+              />
+
+              <!-- Hint -->
+              <div class="hint-callout" style="margin-top: 0.6rem;">
+                <span class="hint-icon">💡</span>
+                <span>
+                  <strong>Red lines</strong> split columns — drag to move, 🗑 to delete, ＋ to add &nbsp;·&nbsp;
+                  <strong>Blue dashed lines</strong> set the crop margin
+                </span>
+              </div>
+
+              <!-- Excel Preview table -->
+              <h3 class="preview-heading" style="margin-top: 1.25rem;">
+                Excel Preview — Page {{ selectedPages()[activePageIdx()] }}
+                <span class="row-count">{{ activeConfig.rows.length }} row{{ activeConfig.rows.length !== 1 ? 's' : '' }}</span>
+              </h3>
+
+              <div class="table-container">
+                <table>
+                  @if (activeConfig.rows.length > 0) {
+                    <thead>
+                      <tr>
+                        @for (cell of activeConfig.rows[0]; track $index) {
+                          <th>{{ cell }}</th>
+                        }
+                      </tr>
+                    </thead>
+                  }
+                  <tbody>
+                    @for (row of activeConfig.rows.slice(1); track $index) {
+                      <tr>
+                        @for (cell of row; track $index) {
+                          <td>{{ cell }}</td>
+                        }
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </div>
+
+        </div>
+      }
+    }
+
+    <!-- ── Step 3: Export ───────────────────────────────────────────── -->
+    @case ('export') {
+      <app-export-dialog
+        [pageConfigs]="pageConfigs()"
+        [fileName]="fileName()"
+        (exportConfirmed)="onExport($event)"
+        (cancelled)="workflow.set('adjust')"
+      />
+    }
 
   }
 

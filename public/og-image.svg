@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <!-- Background -->
+  <rect width="1200" height="630" fill="#2563eb"/>
+
+  <!-- Left accent bar -->
+  <rect x="0" y="0" width="12" height="630" fill="#ef4444"/>
+
+  <!-- Main title -->
+  <text
+    x="600"
+    y="295"
+    text-anchor="middle"
+    dominant-baseline="middle"
+    font-family="system-ui, sans-serif"
+    font-size="80"
+    font-weight="bold"
+    fill="white"
+  >PDF → Excel</text>
+
+  <!-- Subtitle -->
+  <text
+    x="600"
+    y="385"
+    text-anchor="middle"
+    dominant-baseline="middle"
+    font-family="system-ui, sans-serif"
+    font-size="32"
+    fill="white"
+    opacity="0.85"
+  >Free converter · 100% browser · No upload</text>
+
+  <!-- Domain -->
+  <text
+    x="1176"
+    y="606"
+    text-anchor="end"
+    dominant-baseline="auto"
+    font-family="system-ui, sans-serif"
+    font-size="24"
+    fill="white"
+    opacity="0.6"
+  >pdf-to-excel.netlify.app</text>
+</svg>
