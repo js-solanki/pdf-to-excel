@@ -1,13 +1,13 @@
-<!-- ═══════════════════════════════════════════════════════════════════
+﻿<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
      TOP BAR
-     ═══════════════════════════════════════════════════════════════════ -->
+     â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
 <div class="top-bar"></div>
 
 <main class="wrapper">
 
-  <!-- ═══════════════════════════════════════════════════════════════════
+  <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
        HEADER
-       ═══════════════════════════════════════════════════════════════════ -->
+       â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
   <header class="app-header">
     <svg class="header-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
       <rect x="4" y="4" width="24" height="30" rx="3" fill="#ef4444" opacity="0.15"/>
@@ -27,14 +27,14 @@
       <line x1="36" y1="36" x2="42" y2="36" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round"/>
     </svg>
     <div>
-      <h1>PDF → Excel Converter</h1>
+      <h1>PDF â†’ Excel Converter</h1>
       <p class="subtitle">Upload a PDF, select pages, adjust column dividers, and download as <strong>.xlsx</strong></p>
     </div>
   </header>
 
-  <!-- ═══════════════════════════════════════════════════════════════════
+  <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
        STEP PROGRESS BAR (hidden on upload step)
-       ═══════════════════════════════════════════════════════════════════ -->
+       â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
   @if (workflow() !== 'upload') {
     <nav class="step-progress" aria-label="Workflow progress">
       <div
@@ -68,12 +68,12 @@
     </nav>
   }
 
-  <!-- ═══════════════════════════════════════════════════════════════════
+  <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
        MAIN WORKFLOW SWITCH
-       ═══════════════════════════════════════════════════════════════════ -->
+       â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
   @switch (workflow()) {
 
-    <!-- ── Step 0: Upload ───────────────────────────────────────────── -->
+    <!-- â”€â”€ Step 0: Upload â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
     @case ('upload') {
 
       <div
@@ -87,11 +87,11 @@
         <input type="file" id="pdfInput" accept="application/pdf" (change)="onFileChange($event)" />
         <label for="pdfInput">
           @if (fileName()) {
-            <span class="upload-icon">📄</span>
+            <span class="upload-icon">ðŸ“„</span>
             <span class="upload-filename">{{ fileName() }}</span>
             <span class="upload-change">Click to change file</span>
           } @else {
-            <span class="upload-icon">📂</span>
+            <span class="upload-icon">ðŸ“‚</span>
             <span class="upload-primary">Drop a PDF here, or click to browse</span>
             <span class="upload-secondary">Only text-based PDFs are supported (not scanned images)</span>
           }
@@ -99,23 +99,23 @@
       </div>
 
       @if (errorMessage()) {
-        <p class="error-msg">⚠️ {{ errorMessage() }}</p>
+        <p class="error-msg">âš ï¸ {{ errorMessage() }}</p>
       }
 
       @if (isLoading()) {
         <div class="spinner-wrap">
           <div class="spinner"></div>
-          <span class="spinner-label">Scanning PDF…</span>
+          <span class="spinner-label">Scanning PDFâ€¦</span>
         </div>
       }
     }
 
-    <!-- ── Step 1: Select Pages ─────────────────────────────────────── -->
+    <!-- â”€â”€ Step 1: Select Pages â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
     @case ('select-pages') {
       <!-- Show the upload zone in read-only mode (file already chosen) -->
       <div class="upload-box has-file">
         <label>
-          <span class="upload-icon">📄</span>
+          <span class="upload-icon">ðŸ“„</span>
           <span class="upload-filename">{{ fileName() }}</span>
           <span class="upload-change">{{ totalPages() }} pages detected</span>
         </label>
@@ -124,12 +124,12 @@
       @if (isLoading()) {
         <div class="spinner-wrap">
           <div class="spinner"></div>
-          <span class="spinner-label">Reading PDF layout…</span>
+          <span class="spinner-label">Reading PDF layoutâ€¦</span>
         </div>
       }
 
       @if (errorMessage()) {
-        <p class="error-msg">⚠️ {{ errorMessage() }}</p>
+        <p class="error-msg">âš ï¸ {{ errorMessage() }}</p>
       }
 
       <!-- Page selector dialog overlaid above -->
@@ -141,13 +141,13 @@
       />
     }
 
-    <!-- ── Step 2: Adjust per-page columns & margins ──────────────── -->
+    <!-- â”€â”€ Step 2: Adjust per-page columns & margins â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
     @case ('adjust') {
 
       @if (isLoading()) {
         <div class="spinner-wrap">
           <div class="spinner"></div>
-          <span class="spinner-label">Reading PDF layout…</span>
+          <span class="spinner-label">Reading PDF layoutâ€¦</span>
         </div>
       }
 
@@ -176,7 +176,7 @@
             <div class="sidebar-section">
               <label class="section-title">
                 Word Merge Gap
-                <span class="gap-val">{{ gapMultiplier() }}×</span>
+                <span class="gap-val">{{ gapMultiplier() }}Ã—</span>
               </label>
               <input
                 type="range"
@@ -230,7 +230,7 @@
                 </label>
               </div>
               <button class="apply-margins-btn" (click)="onApplyMarginsToAll()">
-                ⬡ Apply margins to all pages
+                â¬¡ Apply margins to all pages
               </button>
             </div>
 
@@ -241,18 +241,18 @@
                 [class.active]="isAddingDivider()"
                 (click)="isAddingDivider.set(!isAddingDivider())"
               >
-                <span class="btn-icon">＋</span>
-                {{ isAddingDivider() ? 'Click on PDF to place…' : 'Add Divider' }}
+                <span class="btn-icon">ï¼‹</span>
+                {{ isAddingDivider() ? 'Click on PDF to placeâ€¦' : 'Add Divider' }}
               </button>
               <button class="reset-page-btn" (click)="onResetPage()">
-                ↺ Reset page
+                â†º Reset page
               </button>
             </div>
 
             <!-- Navigation actions -->
             <div class="sidebar-actions">
-              <button class="back-btn" (click)="workflow.set('select-pages')">← Back</button>
-              <button class="proceed-btn" (click)="workflow.set('export')">Proceed to Export →</button>
+              <button class="back-btn" (click)="workflow.set('select-pages')">â† Back</button>
+              <button class="proceed-btn" (click)="workflow.set('export')">Proceed to Export â†’</button>
             </div>
 
           </aside>
@@ -264,7 +264,7 @@
               <!-- Warning for pages with no detectable text -->
               @if (activeConfig.rows.length === 0) {
                 <div class="warning-chip">
-                  ⚠ No text found on this page — it may be a scanned image
+                  âš  No text found on this page â€” it may be a scanned image
                 </div>
               }
 
@@ -284,16 +284,16 @@
 
               <!-- Hint -->
               <div class="hint-callout" style="margin-top: 0.6rem;">
-                <span class="hint-icon">💡</span>
+                <span class="hint-icon">ðŸ’¡</span>
                 <span>
-                  <strong>Red lines</strong> split columns — drag to move, 🗑 to delete, ＋ to add &nbsp;·&nbsp;
+                  <strong>Red lines</strong> split columns â€” drag to move, ðŸ—‘ to delete, ï¼‹ to add &nbsp;Â·&nbsp;
                   <strong>Blue dashed lines</strong> set the crop margin
                 </span>
               </div>
 
               <!-- Excel Preview table -->
               <h3 class="preview-heading" style="margin-top: 1.25rem;">
-                Excel Preview — Page {{ selectedPages()[activePageIdx()] }}
+                Excel Preview â€” Page {{ selectedPages()[activePageIdx()] }}
                 <span class="row-count">{{ activeConfig.rows.length }} row{{ activeConfig.rows.length !== 1 ? 's' : '' }}</span>
               </h3>
 
@@ -326,7 +326,7 @@
       }
     }
 
-    <!-- ── Step 3: Export ───────────────────────────────────────────── -->
+    <!-- â”€â”€ Step 3: Export â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
     @case ('export') {
       <app-export-dialog
         [pageConfigs]="pageConfigs()"
@@ -338,15 +338,16 @@
 
   }
 
-  <!-- ═══════════════════════════════════════════════════════════════════
+  <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
        FOOTER
-       ═══════════════════════════════════════════════════════════════════ -->
+       â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
   <footer class="app-footer">
     Built with
     <a href="https://angular.dev" target="_blank" rel="noopener">Angular</a>,
     <a href="https://mozilla.github.io/pdf.js/" target="_blank" rel="noopener">PDF.js</a> &amp;
     <a href="https://sheetjs.com" target="_blank" rel="noopener">SheetJS</a>
-    &nbsp;·&nbsp; {{ currentYear }} &nbsp;·&nbsp; All processing happens in your browser — no data is uploaded
+    &nbsp;Â·&nbsp; {{ currentYear }} &nbsp;Â·&nbsp; All processing happens in your browser â€” no data is uploaded
   </footer>
 
 </main>
+

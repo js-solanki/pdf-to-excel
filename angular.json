@@ -1,4 +1,4 @@
-{
+﻿{
   "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
   "version": 1,
   "newProjectRoot": "projects",
@@ -18,56 +18,25 @@
             "browser": "src/main.ts",
             "polyfills": ["zone.js"],
             "tsConfig": "tsconfig.app.json",
-            "allowedCommonJsDependencies": [
-              "xlsx"
-            ],
+            "allowedCommonJsDependencies": ["xlsx"],
             "assets": [
               "src/favicon.ico",
               "src/assets",
-              {
-                "glob": "pdf.worker.min.mjs",
-                "input": "node_modules/pdfjs-dist/build/",
-                "output": "/assets/"
-              },
-              {
-                "glob": "robots.txt",
-                "input": "public",
-                "output": "/"
-              },
-              {
-                "glob": "sitemap.xml",
-                "input": "public",
-                "output": "/"
-              },
-              {
-                "glob": "og-image.svg",
-                "input": "public",
-                "output": "/"
-              }
+              { "glob": "pdf.worker.min.mjs", "input": "node_modules/pdfjs-dist/build/", "output": "/assets/" },
+              { "glob": "robots.txt", "input": "public", "output": "/" },
+              { "glob": "sitemap.xml", "input": "public", "output": "/" },
+              { "glob": "og-image.svg", "input": "public", "output": "/" }
             ],
             "styles": ["src/styles.css"],
-            "scripts": [],
-            "server": "src/app/app.server.ts"
+            "scripts": []
           },
           "configurations": {
             "production": {
               "budgets": [
-                {
-                  "type": "initial",
-                  "maximumWarning": "500kB",
-                  "maximumError": "1MB"
-                },
-                {
-                  "type": "anyComponentStyle",
-                  "maximumWarning": "4kB",
-                  "maximumError": "8kB"
-                }
+                { "type": "initial", "maximumWarning": "500kB", "maximumError": "1MB" },
+                { "type": "anyComponentStyle", "maximumWarning": "4kB", "maximumError": "8kB" }
               ],
-              "outputHashing": "all",
-              "prerender": true,
-              "ssr": {
-                "entry": "src/server.ts"
-              }
+              "outputHashing": "all"
             },
             "development": {
               "optimization": false,
@@ -80,12 +49,8 @@
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
           "configurations": {
-            "production": {
-              "buildTarget": "pdf-to-excel:build:production"
-            },
-            "development": {
-              "buildTarget": "pdf-to-excel:build:development"
-            }
+            "production": { "buildTarget": "pdf-to-excel:build:production" },
+            "development": { "buildTarget": "pdf-to-excel:build:development" }
           },
           "defaultConfiguration": "development"
         },
@@ -95,20 +60,10 @@
         "test": {
           "builder": "@angular-devkit/build-angular:karma",
           "options": {
-            "polyfills": [
-              "zone.js",
-              "zone.js/testing"
-            ],
+            "polyfills": ["zone.js", "zone.js/testing"],
             "tsConfig": "tsconfig.spec.json",
-            "assets": [
-              {
-                "glob": "**/*",
-                "input": "public"
-              }
-            ],
-            "styles": [
-              "src/styles.css"
-            ],
+            "assets": [{ "glob": "**/*", "input": "public" }],
+            "styles": ["src/styles.css"],
             "scripts": []
           }
         }
