@@ -14,79 +14,79 @@ import { ExportDialogComponent } from './components/export-dialog/export-dialog.
 })
 export class AppComponent implements OnInit {
 
-  // â”€â”€â”€ Dependencies â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─── Dependencies ─────────────────────────────────────────────────────────
   private converter = inject(PdfToExcelService);
   private meta = inject(Meta);
   private titleService = inject(Title);
 
-  // â”€â”€â”€ Canvas reference (kept for backward compat â€” no longer used directly) â”€
+  // ─── Canvas reference (kept for backward compat — no longer used directly) ─
   @ViewChild('pdfCanvas') pdfCanvas?: ElementRef<HTMLCanvasElement>;
 
-  // â”€â”€â”€ Workflow state â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─── Workflow state ───────────────────────────────────────────────────────
   workflow = signal<'upload' | 'select-pages' | 'adjust' | 'export'>('upload');
 
-  // â”€â”€â”€ File state â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─── File state ───────────────────────────────────────────────────────────
   currentFile = signal<File | null>(null);
   fileName = signal('');
   isLoading = signal(false);
   errorMessage = signal('');
   isDragOver = signal(false);
 
-  // â”€â”€â”€ Page selection state â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─── Page selection state ─────────────────────────────────────────────────
   totalPages = signal(0);
   selectedPages = signal<number[]>([]);
 
-  // â”€â”€â”€ Parsed document (all pages) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─── Parsed document (all pages) ──────────────────────────────────────────
   doc = signal<ParsedDocument | null>(null);
 
-  // â”€â”€â”€ Per-page adjustment state â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─── Per-page adjustment state ────────────────────────────────────────────
   pageConfigs = signal<PageConfig[]>([]);
   activePageIdx = signal(0);
   currentScale = signal(1);
   gapMultiplier = signal(1.0);
   isAddingDivider = signal(false);
 
-  /** Current year â€” used in the footer. */
+  /** Current year — used in the footer. */
   readonly currentYear = new Date().getFullYear();
 
-  // ─── Visitor counter ─────────────────────────────────────────────────────
+  // ─── Visitor counter ──────────────────────────────────────────────────────
   /** Live visitor count fetched from CountAPI on page load. Null while loading or on error. */
   visitorCount = signal<number | null>(null);
 
-  // â”€â”€â”€ Computed getter for active page config â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─── Computed getter for active page config ───────────────────────────────
   get activeConfig(): PageConfig | undefined {
     return this.pageConfigs()[this.activePageIdx()];
   }
 
-  // â”€â”€â”€ Reactive title updater (must be in injection context) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─── Reactive title updater (must be in injection context) ────────────────
   private readonly _titleEffect = effect(() => {
     const step = this.workflow();
     switch (step) {
       case 'select-pages':
-        this.titleService.setTitle('Select Pages â€” PDF to Excel Converter');
+        this.titleService.setTitle('Select Pages — PDF to Excel Converter');
         break;
       case 'adjust':
-        this.titleService.setTitle('Adjust Columns â€” PDF to Excel Converter');
+        this.titleService.setTitle('Adjust Columns — PDF to Excel Converter');
         break;
       case 'export':
-        this.titleService.setTitle('Export â€” PDF to Excel Converter');
+        this.titleService.setTitle('Export — PDF to Excel Converter');
         break;
       default:
-        this.titleService.setTitle('Free PDF to Excel Converter â€” Extract Tables Online');
+        this.titleService.setTitle('Free PDF to Excel Converter — Extract Tables Online');
     }
   });
 
-  // â”€â”€â”€ Lifecycle â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─── Lifecycle ────────────────────────────────────────────────────────────
   ngOnInit(): void {
     // Set default meta for the initial/prerendered state
-    this.titleService.setTitle('Free PDF to Excel Converter â€” Extract Tables Online');
+    this.titleService.setTitle('Free PDF to Excel Converter — Extract Tables Online');
     this.meta.updateTag({
       name: 'description',
-      content: 'Convert PDF tables to Excel (.xlsx) instantly in your browser. No upload, no server â€” 100% private.'
+      content: 'Convert PDF tables to Excel (.xlsx) instantly in your browser. No upload, no server — 100% private.'
     });
   }
 
-  // â”€â”€â”€ Escape key handler â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─── Escape key handler ───────────────────────────────────────────────────
   @HostListener('document:keydown.escape')
   onEscape(): void {
     const step = this.workflow();
@@ -95,7 +95,7 @@ export class AppComponent implements OnInit {
     else if (step === 'export') this.workflow.set('adjust');
   }
 
-  // â”€â”€â”€ File Loading â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─── File Loading ─────────────────────────────────────────────────────────
   private async loadFile(file: File): Promise<void> {
     this.currentFile.set(file);
     this.fileName.set(file.name);
@@ -120,7 +120,7 @@ export class AppComponent implements OnInit {
     await this.loadFile(file);
   }
 
-  // â”€â”€â”€ Drag-and-Drop â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─── Drag-and-Drop ────────────────────────────────────────────────────────
   onDragOver(event: DragEvent): void {
     event.preventDefault();
     event.stopPropagation();
@@ -143,7 +143,7 @@ export class AppComponent implements OnInit {
     await this.loadFile(file);
   }
 
-  // â”€â”€â”€ Page selection confirmed â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─── Page selection confirmed ─────────────────────────────────────────────
   async onPagesConfirmed(pages: number[]): Promise<void> {
     this.selectedPages.set(pages);
     this.isLoading.set(true);
@@ -188,7 +188,7 @@ export class AppComponent implements OnInit {
     }
   }
 
-  // â”€â”€â”€ Per-page adjustment handlers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─── Per-page adjustment handlers ─────────────────────────────────────────
   onPageConfigDividersChange(dividers: number[]): void {
     const configs = [...this.pageConfigs()];
     const idx = this.activePageIdx();
@@ -281,7 +281,7 @@ export class AppComponent implements OnInit {
     this.pageConfigs.set(configs);
   }
 
-  // â”€â”€â”€ Export â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ─── Export ───────────────────────────────────────────────────────────────
   onExport(event: { mode: 'single' | 'multi' }): void {
     const configs = this.pageConfigs();
     const pages = this.selectedPages();
@@ -304,4 +304,3 @@ export class AppComponent implements OnInit {
     this.isAddingDivider.set(false);
   }
 }
-
